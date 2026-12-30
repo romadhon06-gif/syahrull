@@ -1,0 +1,141 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package com.mycompany.projek36;
+
+/**
+ *
+ * @author LENOVO THINKPAD
+ */
+import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
+import java.awt.*;
+
+public class PerpustakaanGUI extends JFrame {
+    private final DefaultTableModel modelTabel;
+    private final JTable tabelBuku;
+    private JTextField txtId, txtJudul, txtPenulis;
+
+    public PerpustakaanGUI() {
+        setTitle("Aplikasi Peminjaman Buku Perpustakaan");
+        setSize(700, 450);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+        setLayout(new BorderLayout(10, 10));
+
+        // --- PANEL INPUT (ATAS) ---
+        JPanel panelInput = new JPanel(new GridLayout(4, 2, 5, 5));
+        panelInput.setBorder(BorderFactory.createTitledBorder("Tambah Buku Baru"));
+
+        panelInput.add(new JLabel("ID Buku:"));
+        txtId = new JTextField();
+        panelInput.add(txtId);
+
+        panelInput.add(new JLabel("Judul Buku:"));
+        txtJudul = new JTextField();
+        panelInput.add(txtJudul);
+
+        panelInput.add(new JLabel("Penulis:"));
+        txtPenulis = new JTextField();
+        panelInput.add(txtPenulis);
+
+        JButton btnTambah = new JButton("Tambah Buku");
+        panelInput.add(new JLabel(""));
+        panelInput.add(btnTambah);
+
+        add(panelInput, BorderLayout.NORTH);
+
+        // --- TABEL DAFTAR BUKU (TENGAH) ---
+        String[] kolom = {"ID Buku", "Judul Buku", "Penulis", "Status"};
+        modelTabel = new DefaultTableModel(kolom, 0) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false; // Agar sel tabel tidak bisa diketik langsung
+            }
+        };
+        tabelBuku = new JTable(modelTabel);
+        add(new JScrollPane(tabelBuku), BorderLayout.CENTER);
+
+        // Data awal
+        modelTabel.addRow(new Object[]{"B001", "Laskar Pelangi", "Andrea Hirata", "Tersedia"});
+        modelTabel.addRow(new Object[]{"B002", "Bumi Manusia", "Pramoedya A. Toer", "Tersedia"});
+        modelTabel.addRow(new Object[]{"B003", "Filosofi Teras", "Henry Manampiring", "Tersedia"});
+
+        // --- PANEL TOMBOL AKSI (BAWAH) ---
+        JPanel panelTombol = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 10));
+        JButton btnPinjam = new JButton("Pinjam Buku Terpilih");
+        JButton btnKembali = new JButton("Kembalikan Buku Terpilih");
+        panelTombol.add(btnPinjam);
+        panelTombol.add(btnKembali);
+
+        add(panelTombol, BorderLayout.SOUTH);
+
+        // --- AKSI TOMBOL ---
+        btnTambah.addActionListener(e -> tambahBuku());
+        btnPinjam.addActionListener(e -> pinjamBuku());
+        btnKembali.addActionListener(e -> kembalikanBuku());
+    }
+
+    private void tambahBuku() {
+        String id = txtId.getText().trim();
+        String judul = txtJudul.getText().trim();
+        String penulis = txtPenulis.getText().trim();
+
+        if (id.isEmpty() || judul.isEmpty() || penulis.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Semua kolom harus diisi!");
+            return;
+        }
+
+        for (int i = 0; i < modelTabel.getRowCount(); i++) {
+            if (modelTabel.getValueAt(i, 0).toString().equalsIgnoreCase(id)) {
+                JOptionPane.showMessageDialog(this, "ID Buku sudah terdaftar!");
+                return;
+            }
+        }
+
+        modelTabel.addRow(new Object[]{id, judul, penulis, "Tersedia"});
+        txtId.setText("");
+        txtJudul.setText("");
+        txtPenulis.setText("");
+    }
+
+    private void pinjamBuku() {
+        int baris = tabelBuku.getSelectedRow();
+        if (baris == -1) {
+            JOptionPane.showMessageDialog(this, "Klik salah satu buku di tabel terlebih dahulu!");
+            return;
+        }
+
+        String status = modelTabel.getValueAt(baris, 3).toString();
+        if (!status.equalsIgnoreCase("Tersedia")) {
+            JOptionPane.showMessageDialog(this, "Buku ini sedang dipinjam!");
+            return;
+        }
+
+        String nama = JOptionPane.showInputDialog(this, "Masukkan Nama Peminjam:");
+        if (nama != null && !nama.trim().isEmpty()) {
+            modelTabel.setValueAt("Dipinjam (" + nama.trim() + ")", baris, 3);
+        }
+    }
+
+    private void kembalikanBuku() {
+        int baris = tabelBuku.getSelectedRow();
+        if (baris == -1) {
+            JOptionPane.showMessageDialog(this, "Klik salah satu buku di tabel terlebih dahulu!");
+            return;
+        }
+
+        String status = modelTabel.getValueAt(baris, 3).toString();
+        if (status.equalsIgnoreCase("Tersedia")) {
+            JOptionPane.showMessageDialog(this, "Buku ini memang sudah tersedia.");
+        } else {
+            modelTabel.setValueAt("Tersedia", baris, 3);
+            JOptionPane.showMessageDialog(this, "Buku berhasil dikembalikan!");
+        }
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> new PerpustakaanGUI().setVisible(true));
+    }
+}
